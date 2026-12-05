@@ -1,10 +1,9 @@
 using System.Runtime.InteropServices;
-using MSTSCLib;
 
 namespace RelayDesk;
 
 internal sealed class RdpHost()
-    : AxHost(typeof(MsRdpClient10NotSafeForScriptingClass).GUID.ToString("B"))
+    : AxHost(WindowsRdpInterop.ClientClassId)
 {
     public object Instance =>
         GetOcx() ?? throw new InvalidOperationException("Windows RDP 컨트롤을 초기화할 수 없다.");
@@ -172,7 +171,7 @@ internal sealed class DesktopView : Panel
             }
             void On(int id, Delegate handler)
             {
-                ComEventsHelper.Combine(host.Instance, typeof(IMsTscAxEvents).GUID, id, handler);
+                ComEventsHelper.Combine(host.Instance, WindowsRdpInterop.EventsId, id, handler);
                 events.Add((id, handler));
             }
             void Ready()
@@ -409,31 +408,6 @@ internal sealed class DesktopView : Panel
         }
     }
 
-    // Tlbimp represents both arrays as a reference to one element. Declare the
-    // native array signature so Windows receives the entire shortcut atomically.
-    [
-        ComImport,
-        Guid("2F079C4C-87B2-4AFD-97AB-20CDB43038AE"),
-        InterfaceType(ComInterfaceType.InterfaceIsIUnknown)
-    ]
-    interface IRdpKeyboard
-    {
-        void _VtblGap1_11();
-        void SendKeys(
-            int count,
-            [
-                In,
-                MarshalAs(
-                    UnmanagedType.LPArray,
-                    SizeParamIndex = 0,
-                    ArraySubType = UnmanagedType.I2
-                )
-            ]
-                short[] released,
-            [In, MarshalAs(UnmanagedType.LPArray, SizeParamIndex = 0)] int[] data
-        );
-    }
-
     public void LockRemote()
     {
         if (!online || host == null)
@@ -441,7 +415,7 @@ internal sealed class DesktopView : Panel
         host.Focus();
         try
         {
-            ((IRdpKeyboard)host.Instance).SendKeys(
+            ((IMsRdpClientNonScriptable)host.Instance).SendKeys(
                 4,
                 [0, 0, -1, -1],
                 [0x015B0001, 0x00260001, unchecked((int)0xC0260001), unchecked((int)0xC15B0001)]
@@ -476,7 +450,7 @@ internal sealed class DesktopView : Panel
             try
             {
                 if (source != null)
-                    ComEventsHelper.Remove(source, typeof(IMsTscAxEvents).GUID, id, handler);
+                    ComEventsHelper.Remove(source, WindowsRdpInterop.EventsId, id, handler);
             }
             catch (COMException ex)
             {

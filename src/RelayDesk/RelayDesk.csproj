@@ -9,21 +9,11 @@
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <TlbImpPath Condition="'$(TlbImpPath)' == ''">$(MSBuildProgramFiles32)\Microsoft SDKs\Windows\v10.0A\bin\NETFX 4.8 Tools\x64\TlbImp.exe</TlbImpPath>
   </PropertyGroup>
   <ItemGroup>
     <EmbeddedResource Include="Assets\RelayDesk.ico" />
     <InternalsVisibleTo Include="RelayDesk.Checks" />
     <PackageReference Include="Devolutions.IronRdp" Version="2026.12.1" />
     <PackageReference Include="SSH.NET" Version="2026.0.1" />
-    <Reference Include="Interop.MSTSCLib">
-      <HintPath>$(IntermediateOutputPath)Interop.MSTSCLib.dll</HintPath>
-      <Private>true</Private>
-    </Reference>
   </ItemGroup>
-  <Target Name="ImportRdpTypeLibrary" BeforeTargets="ResolveAssemblyReferences" Inputs="$(SystemRoot)\System32\mstscax.dll" Outputs="$(IntermediateOutputPath)Interop.MSTSCLib.dll">
-    <MakeDir Directories="$(IntermediateOutputPath)" />
-    <Error Condition="!Exists('$(TlbImpPath)')" Text="Install Windows SDK .NET Framework 4.8 SDK tools or set TlbImpPath." />
-    <Exec Command="&quot;$(TlbImpPath)&quot; &quot;$(SystemRoot)\System32\mstscax.dll&quot; /namespace:MSTSCLib /machine:X64 /silent /out:&quot;$(IntermediateOutputPath)Interop.MSTSCLib.dll&quot;" />
-  </Target>
 </Project>

@@ -126,4 +126,25 @@ Windows x64 단일 파일 배포본을 로컬에서 실행하고 스킬의 `Open
 - 최종 게시본과 설치된 스킬로 다시 연결했다. 지문이 일치하면 1024×720 PNG를 받았고, 다른 지문을 보내면 인증이 실패했다. `observe`에서 Escape 요청이 거부됐으며 `End`로 연결을 정상 종료했다.
 - 프레임을 재사용한 두 번째 입력은 거부됐다. 자동 회귀에서 확인 전용 세션의 입력 거부, PNG 픽셀, 크기가 바뀐 프레임 거부, 공유 종료 후 파이프 소멸을 확인했다. SSH·SFTP 루프백을 포함한 Release 회귀 검사도 통과했다.
 
-실기 결과는 에이전트가 새로 연 전용 연결을 대상으로 한다. 기존 ActiveX 탭의 화면 공유에 쓰는 권한 처리와 파이프 종료는 자동 검사에서 확인했다. 탭의 그래픽 상태에 따른 실제 캡처 호환성은 별도 검증 항목이다. [재현 명령](../build-run.md#rdp-에이전트-사용)
+실기 결과는 에이전트가 새로 연 전용 연결을 대상으로 한다. 기존 ActiveX 탭의 화면 공유에 쓰는 권한 처리와 파이프 종료는 자동 검사에서 확인했다. 탭의 그래픽 상태에 따른 실제 캡처 호환성은 별도 검증 항목이다. [에이전트 명령](../skill/relaydesk-rdp/SKILL.md)
+
+## 로컬에서 검사 재현하기
+
+기본 UI·RDP 회귀 검사는 `dotnet run --project tests/RelayDesk.Checks -c Release`로 실행한다. SSH·SFTP 통신까지 확인하려면 저장소 루트에서 Python 가상 환경을 한 번 만든다. 검사기가 AsyncSSH로 루프백 시험 서버를 띄우고, 시험이 끝나면 종료한다.
+
+```powershell
+python -m venv artifacts/fixture-env
+.\artifacts\fixture-env\Scripts\python.exe -m pip install asyncssh==2.24.2
+```
+
+가상 환경을 만든 뒤에는 검사 명령만 실행한다.
+
+```powershell
+dotnet run --project tests/RelayDesk.Checks -c Release -- artifacts/fixture-env/Scripts/python.exe tests/loopback_server.py
+```
+
+이 명령 끝에 결과를 저장할 폴더 경로를 추가하면 SSH 연속 출력 10분, 연결 개폐 50회, Windows OpenSSH와의 1 GiB 양방향 전송 비교도 실행한다. [빌드와 실행](../build-run.md)
+
+### .NET SDK 빌드 전환 확인
+
+빈 출력 폴더에서 Release 솔루션을 빌드하고 Windows x64 단일 EXE를 게시했다. RDP COM 정의의 메서드 슬롯 25개와 인터페이스 ID 4개가 이전 생성본과 일치했다. 로컬 ActiveX 초기화·연결 종료·반복 취소와 SSH·SFTP 회귀도 통과했다. QA PC의 RDP 포트가 응답하지 않아 이 빌드의 실제 로그인과 동적 해상도 변경 결과는 후속 확인 범위다.
