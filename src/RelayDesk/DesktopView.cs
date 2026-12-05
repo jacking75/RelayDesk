@@ -30,6 +30,8 @@ internal sealed class DesktopView : Panel
         fallback,
         online;
     int generation;
+    RdpAgentBridge? agent;
+    internal Guid? AgentId => agent?.Id;
     string status = "미연결";
     public bool Active => client != null || resumeAfterClose;
     public bool Connected => online;
@@ -60,11 +62,12 @@ internal sealed class DesktopView : Panel
         };
         SizeChanged += (_, _) =>
         {
+            agent?.InvalidateFrame();
             ArrangeHost();
             QueueSize();
         };
         DpiChangedAfterParent += (_, _) => QueueSize();
-        VisibleChanged += (_, _) => QueueSize();
+        VisibleChanged += (_, _) => { agent?.InvalidateFrame(); QueueSize(); };
         Landing();
     }
 
@@ -200,6 +203,7 @@ internal sealed class DesktopView : Panel
                         Post(() =>
                         {
                             online = false;
+                            StopAgent();
                             status = $"재연결 중 · {attempt}";
                             notify();
                         })
@@ -213,6 +217,7 @@ internal sealed class DesktopView : Panel
                         {
                             if (w <= 0 || h <= 0)
                                 return;
+                            agent?.InvalidateFrame();
                             confirmed = new(w, h);
                             if (!pending || confirmed == requested?.Size)
                             {
@@ -271,6 +276,25 @@ internal sealed class DesktopView : Panel
                 confirmed = new(client.DesktopWidth, client.DesktopHeight);
         }
         catch (COMException) { }
+    }
+
+    internal void StartObservation(Guid id)
+    {
+        if (!online || host == null || client == null)
+            throw new InvalidOperationException("연결된 RDP 세션이 필요하다.");
+        StopAgent();
+        var surface = new RdpAgentSurface(host);
+        agent = new(this, device, surface.Geometry, surface.Capture, null, StopAgent, id);
+        notify();
+    }
+
+    internal void StopAgent(RdpAgentBridge? expected = null)
+    {
+        if (agent == null || (expected != null && agent != expected)) return;
+        var old = agent;
+        agent = null;
+        old.Dispose();
+        notify();
     }
 
     Size Target()
@@ -439,17 +463,20 @@ internal sealed class DesktopView : Panel
 
     private void CloseClient()
     {
+        StopAgent();
         generation++;
         debounce.Stop();
         acknowledgement.Stop();
         pending = online = false;
         if (host == null)
             return;
+        var source = host.GetOcx();
         foreach (var (id, handler) in events)
         {
             try
             {
-                ComEventsHelper.Remove(host.Instance, typeof(IMsTscAxEvents).GUID, id, handler);
+                if (source != null)
+                    ComEventsHelper.Remove(source, typeof(IMsTscAxEvents).GUID, id, handler);
             }
             catch (COMException ex)
             {

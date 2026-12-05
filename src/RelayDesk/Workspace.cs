@@ -227,6 +227,20 @@ internal static class Program
     {
         Errors.Install();
         ApplicationConfiguration.Initialize();
+        if (args is ["--agent-session", var options])
+        {
+            try
+            {
+                using var window = RdpAgentWindow.Open(System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(options)));
+                Application.Run(window);
+            }
+            catch (Exception error)
+            {
+                Errors.Record("AI RDP 세션", error);
+                Environment.ExitCode = 1;
+            }
+            return;
+        }
         try
         {
             string directory = args is ["--workspace", var path]

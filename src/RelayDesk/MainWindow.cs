@@ -660,7 +660,9 @@ internal sealed class MainWindow : Form, IMessageFilter
         if (closing || IsDisposed)
             return;
         if (selected?.Id == d.Id)
-            sessionStatus.Text = CurrentDesktop()?.Status ?? "";
+            sessionStatus.Text = CurrentDesktop() is { } view
+                ? view.Status + (view.AgentId.HasValue ? " · AI 화면 공유 중" : "")
+                : "";
         UpdateConnectionIndicator(d);
     }
 
@@ -694,7 +696,13 @@ internal sealed class MainWindow : Form, IMessageFilter
                 }));
         }
         if (r.Connected)
+        {
             Button("원격 PC 잠금", r.LockRemote);
+            if (r.AgentId.HasValue)
+                Button("AI 화면 공유 종료", () => r.StopAgent());
+            else
+                Button("AI 화면 확인 허용", () => r.StartObservation(Guid.NewGuid()));
+        }
         if (r.Active)
             Button("연결 해제", () => r.Disconnect());
         Button(d.QuickReturn ? "빠른 복귀" : "재연결", r.Connect);

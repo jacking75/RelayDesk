@@ -81,6 +81,7 @@ internal static partial class Checks
                 Terminal();
                 DisplayScaling();
                 Persistence(directory);
+                await RdpAgentChecks(form, rdp);
                 await TestRdp(form);
                 DialogFlows(form, state);
                 Check(

@@ -1,4 +1,4 @@
-﻿# RelayDesk 빌드와 실행
+# RelayDesk 빌드와 실행
 
 이 PC에서는 PowerShell을 열고 아래 세 줄을 실행하면 된다. Release 빌드는 앱과 검사 프로젝트를 함께 빌드하고 필요한 NuGet 패키지도 복원한다.
 
@@ -72,3 +72,30 @@ dotnet run --project tests/RelayDesk.Checks -c Release --no-build -- $fixturePyt
 ```
 
 마지막 명령에 결과 폴더 경로를 추가하면 SSH 출력 10분, 연결 개폐 50회, Windows OpenSSH와의 1 GiB 양방향 전송 비교까지 수행한다. 시작·유휴 성능은 Release 빌드 후 `tools\Measure-Idle.ps1`로 측정한다. [기존 검증 결과](docs_working/RelayDesk-Validation.md)
+
+## RDP 에이전트 사용
+
+로컬 PC의 `RelayDesk.exe`와 저장소의 `skill/relaydesk-rdp`를 사용한다. 원격 PC의 준비물은 일반 RDP 접속이 가능한 Windows 계정이다.
+
+1. 앞의 게시 명령으로 EXE를 만든다. 저장소를 사용하는 에이전트에 `skill/relaydesk-rdp/SKILL.md`를 지정한다. Codex에 등록하려면 `relaydesk-rdp` 폴더를 로컬 스킬 디렉터리에 복사한다.
+2. AI에게 장치와 작업을 지정한다. 화면만 읽을 때는 `observe`, 클릭이나 입력까지 요청할 때는 `control`을 사용한다. 새 연결은 로컬 RelayDesk 프로세스 안에서 RDP 세션을 연다.
+3. 작업이 끝나면 `End`로 그 연결을 닫는다. 일반 RDP 탭의 화면만 공유할 때는 **세션 설정 → AI 화면 확인 허용**을 사용한다. 이 탭에서 `End`를 호출하면 공유만 종료된다.
+
+```powershell
+$rdp = '.\skill\relaydesk-rdp\scripts\rdp.ps1'
+$app = '.\artifacts\RelayDesk-win-x64\RelayDesk.exe'
+# 장치 프로필의 계정과 Windows 자격 증명을 사용한다.
+$s = & $rdp Open -App $app -Device $deviceId -Mode observe
+try {
+    $shot = & $rdp Snapshot -Session $s.session -OutputPath "$env:TEMP\relaydesk-current.png"
+    $shot | Select-Object Width, Height, Path
+} finally {
+    & $rdp End -Session $s.session
+}
+```
+
+프로필 없이 연결하려면 `-Device` 대신 `-HostName`, `-Account`, `-PasswordEnv`를 지정한다. `-PasswordEnv`에는 비밀번호가 들어 있는 환경변수의 이름을 전달한다. 전용 연결은 **NLA(CredSSP/NTLM)** 를 사용한다. 서버 인증은 기본적으로 Windows 인증서 체인과 호스트 이름을 검증한다. 사설 인증서는 신뢰할 수 있는 경로에서 미리 확인한 정확한 지문을 `-CertificateSha256`에 지정할 수 있다.
+
+`Click`, `Text`, `Key`에는 최근 스크린샷의 `Frame`이 필요하다. 프레임은 60초 동안 한 번만 쓸 수 있으며 클릭 좌표는 PNG 원본 픽셀 기준이다. 전용 연결의 입력과 화면 처리는 로컬 입력 장치와 독립적이다. **같은 원격 Windows 계정에 새로 로그인하면 원격 정책에 따라 기존 사용자의 세션이 전환될 수 있다.** 원격 사용자도 동시에 일해야 한다면 별도 세션을 허용하는 호스트와 계정을 사용한다.
+
+Windows PowerShell이 로컬 스크립트 실행을 차단하는 경우 `powershell -NoProfile -ExecutionPolicy RemoteSigned`로 연 셸에서 실행한다.
