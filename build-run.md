@@ -16,7 +16,8 @@ dotnet run --project src/RelayDesk -c Release --no-build
 | --- | --- |
 | 소스 빌드 | Windows x64, .NET 11 SDK x64, .NET Framework 4.8 SDK의 x64 `TlbImp.exe` |
 | 게시된 EXE 실행 | Windows x64, .NET 11 **Desktop Runtime** x64 |
-| RDP 사용 | 로컬 Windows의 원격 데스크톱 클라이언트 구성 요소와 RDP 접속을 허용한 원격 PC |
+| 일반 RDP 탭 | 로컬 Windows 원격 데스크톱 클라이언트 구성 요소, 원격 PC의 RDP 접속 권한 |
+| AI RDP 전용 연결 | 로컬 RelayDesk 배포본과 PowerShell, 원격 PC의 RDP 접속 권한 및 NLA(CredSSP/NTLM) 계정 |
 
 이 PC에서 확인한 버전은 SDK `11.0.100`, Windows Desktop Runtime `11.0.0`이다. 다른 PC에서는 다음 명령으로 SDK 목록의 `11.0`, 런타임 목록의 `Microsoft.WindowsDesktop.App 11.0`, 마지막 명령의 `True`를 확인한다.
 
@@ -41,7 +42,7 @@ dotnet publish src/RelayDesk -c Release -r win-x64 --self-contained false -p:Pub
 .\artifacts\RelayDesk-win-x64\RelayDesk.exe
 ```
 
-결과물은 `artifacts\RelayDesk-win-x64\RelayDesk.exe`다. 프레임워크 종속 단일 파일로 게시하므로, 실행할 PC에는 .NET 11 Desktop Runtime x64가 필요하다.
+결과물은 `artifacts\RelayDesk-win-x64\RelayDesk.exe`다. 프레임워크 종속 단일 파일로 게시하므로, 실행할 PC에는 .NET 11 Desktop Runtime x64가 필요하다. AI 전용 연결에 쓰는 IronRDP의 네이티브 라이브러리는 실행 파일에 포함된다.
 
 ## 개인 설정과 분리해서 실행하기
 
@@ -53,9 +54,16 @@ dotnet publish src/RelayDesk -c Release -r win-x64 --self-contained false -p:Pub
 
 연결·전송 실패 원인은 해당 작업 화면에 표시한다. 앱 오류를 조사할 때는 사용한 설정 폴더의 `logs\errors.log`에서 예외 형식과 호출 스택을 확인한다.
 
+## 연결과 작업 중 참고
+
+- 프로필·작업 세트·명령 기록은 설정 폴더의 `workspace.json`에 저장된다. 저장한 비밀번호와 키 암호는 Windows 자격 증명 관리자에 보관하고, SSH 개인 키는 등록한 경로에서 읽는다.
+- 터미널에서 `Ctrl+Shift+C`로 선택 영역을 복사하고 `Ctrl+Shift+V`로 붙여넣는다. **폴더 연동**은 셸의 OSC 7 또는 OSC 633 경로 알림을 사용한다. OSC 633 명령 알림이 있으면 완료된 명령을 기록하며, **기록 저장** 버튼으로 직접 저장할 수도 있다.
+- RDP **세션 설정**에서 자동 해상도, 빠른 복귀, 다른 탭 전환 시 연결 해제를 설정한다. RDP 탭의 **집중 보기**는 `Esc`로 종료한다. 재연결 시 추가 인증은 원격 PC 정책을 따른다.
+- SFTP에서 기존 원격 파일을 덮어쓰려면 서버가 원자적 교체를 지원해야 한다. 연결 끊김으로 업로드 임시 파일이 남으면 같은 항목을 재시도할 때 정리한다.
+
 ## 변경 후 검사하기
 
-기본 검사는 Release 빌드 후 격리된 Windows 데스크톱에서 UI와 저장소, RDP 연결 실패 후 복구를 점검한다.
+기본 검사는 Release 빌드 후 격리된 Windows 데스크톱에서 UI, 저장소, 일반 RDP 연결 실패 후 복구, AI RDP의 화면·입력 권한을 점검한다. 실제 서버 로그인과 입력은 별도 실기 시험에 기록했다. [RDP 에이전트 검증 결과](docs_working/RelayDesk-Validation.md#rdp-에이전트-화면과-입력)
 
 ```powershell
 dotnet run --project tests/RelayDesk.Checks -c Release --no-build
@@ -75,27 +83,30 @@ dotnet run --project tests/RelayDesk.Checks -c Release --no-build -- $fixturePyt
 
 ## RDP 에이전트 사용
 
-로컬 PC의 `RelayDesk.exe`와 저장소의 `skill/relaydesk-rdp`를 사용한다. 원격 PC의 준비물은 일반 RDP 접속이 가능한 Windows 계정이다.
+로컬 PC의 `RelayDesk.exe`와 `skill/relaydesk-rdp`로 실행한다. 원격 PC에는 RDP 접속을 허용한 Windows 계정이 필요하다. Codex에 등록하려면 [relaydesk-rdp 스킬 폴더](skill/relaydesk-rdp)를 로컬 스킬 디렉터리에 복사한다.
 
-1. 앞의 게시 명령으로 EXE를 만든다. 저장소를 사용하는 에이전트에 `skill/relaydesk-rdp/SKILL.md`를 지정한다. Codex에 등록하려면 `relaydesk-rdp` 폴더를 로컬 스킬 디렉터리에 복사한다.
-2. AI에게 장치와 작업을 지정한다. 화면만 읽을 때는 `observe`, 클릭이나 입력까지 요청할 때는 `control`을 사용한다. 새 연결은 로컬 RelayDesk 프로세스 안에서 RDP 세션을 연다.
-3. 작업이 끝나면 `End`로 그 연결을 닫는다. 일반 RDP 탭의 화면만 공유할 때는 **세션 설정 → AI 화면 확인 허용**을 사용한다. 이 탭에서 `End`를 호출하면 공유만 종료된다.
+| 하려는 일 | 시작 | 종료 |
+| --- | --- | --- |
+| 열려 있는 RDP 탭 확인 | **세션 설정 → AI 화면 확인 허용**을 누른다. 스킬의 `List`로 세션을 찾는다. 캡처하는 동안 RDP 탭을 표시한다. | **AI 화면 공유 종료** 또는 `End`로 공유를 닫는다. |
+| 새 원격 화면 확인 | `Open -Mode observe`로 전용 연결을 연다. | `End`로 전용 RDP 연결을 닫는다. |
+| 새 원격 화면 조작 | 사용자가 요청한 장치에 `Open -Mode control`로 연결한다. | `End`로 전용 RDP 연결을 닫는다. |
 
 ```powershell
 $rdp = '.\skill\relaydesk-rdp\scripts\rdp.ps1'
 $app = '.\artifacts\RelayDesk-win-x64\RelayDesk.exe'
-# 장치 프로필의 계정과 Windows 자격 증명을 사용한다.
-$s = & $rdp Open -App $app -Device $deviceId -Mode observe
+$session = & $rdp Open -App $app -HostName $rdpHost -Account $rdpAccount -PasswordEnv $passwordVariable -Mode observe
 try {
-    $shot = & $rdp Snapshot -Session $s.session -OutputPath "$env:TEMP\relaydesk-current.png"
+    $shot = & $rdp Snapshot -Session $session.session -OutputPath "$env:TEMP\relaydesk-current.png"
     $shot | Select-Object Width, Height, Path
 } finally {
-    & $rdp End -Session $s.session
+    & $rdp End -Session $session.session
 }
 ```
 
-프로필 없이 연결하려면 `-Device` 대신 `-HostName`, `-Account`, `-PasswordEnv`를 지정한다. `-PasswordEnv`에는 비밀번호가 들어 있는 환경변수의 이름을 전달한다. 전용 연결은 **NLA(CredSSP/NTLM)** 를 사용한다. 서버 인증은 기본적으로 Windows 인증서 체인과 호스트 이름을 검증한다. 사설 인증서는 신뢰할 수 있는 경로에서 미리 확인한 정확한 지문을 `-CertificateSha256`에 지정할 수 있다.
+예제의 `$rdpHost`, `$rdpAccount`, `$passwordVariable`을 접속 환경에 맞게 지정한다. `-PasswordEnv`의 값은 비밀번호를 담고 있는 **환경변수의 이름**이다. 기본 포트는 `3389`이며 다르면 `-Port`를 지정한다. 등록된 장치로 연결할 때는 호스트·계정 대신 `-Device $deviceId`를 사용한다. 장치에 저장된 Windows 자격 증명을 쓸 때는 `-PasswordEnv`를 생략하고, 별도 작업 공간이라면 `-Workspace`에 폴더를 지정한다.
 
-`Click`, `Text`, `Key`에는 최근 스크린샷의 `Frame`이 필요하다. 프레임은 60초 동안 한 번만 쓸 수 있으며 클릭 좌표는 PNG 원본 픽셀 기준이다. 전용 연결의 입력과 화면 처리는 로컬 입력 장치와 독립적이다. **같은 원격 Windows 계정에 새로 로그인하면 원격 정책에 따라 기존 사용자의 세션이 전환될 수 있다.** 원격 사용자도 동시에 일해야 한다면 별도 세션을 허용하는 호스트와 계정을 사용한다.
+전용 연결은 **NLA(CredSSP/NTLM)** 를 사용한다. 서버 인증은 기본적으로 Windows 인증서 체인과 호스트 이름을 검증한다. 사설 인증서는 신뢰할 수 있는 경로에서 확인한 64자리 16진수 SHA-256 지문을 `-CertificateSha256`에 전달한다. 시작 오류의 로그는 `%LOCALAPPDATA%\RelayDesk\logs\errors.log`에서 확인한다.
+
+`Click`, `Text`, `Key`는 `control` 연결에서 사용할 수 있다. 최근 `Snapshot`이 반환한 `Frame`을 60초 안에 한 번 사용한다. 클릭 좌표는 PNG 원본 픽셀 기준이며, 동작이 끝나면 새 캡처로 결과를 확인한다. **같은 원격 Windows 계정에 새로 로그인하면 원격 정책에 따라 기존 사용자의 세션이 전환될 수 있다.**
 
 Windows PowerShell이 로컬 스크립트 실행을 차단하는 경우 `powershell -NoProfile -ExecutionPolicy RemoteSigned`로 연 셸에서 실행한다.

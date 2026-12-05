@@ -126,7 +126,7 @@ new ResizeObserver(queueResolution).observe($('work'));
 window.addEventListener('resize',queueResolution);
 function sessionOptions(h){
   const options=['단일 모니터','외부 모니터','듀얼 모니터'].map(p=>'<option '+(p===h.preset?'selected':'')+'>'+p+'</option>').join('');
-  show('sessionOptions','RDP 세션 설정','<div class="rdpOptions"><label><input type="checkbox" id="autoSize" '+(h.autoSize?'checked':'')+'> 창 크기에 원격 해상도 자동 맞춤</label><output id="settingsResolution">'+esc($('resolution').textContent)+'</output><label>화면 배치 <select id="preset">'+options+'</select></label><label><input id="fast" type="checkbox" '+(h.fast?'checked':'')+'> 이 PC에서 빠른 복귀 사용</label>'+(h.locked?'':btn('lock','원격 PC 잠금','lock'))+'</div>');
+  show('sessionOptions','RDP 세션 설정','<div class="rdpOptions"><label><input type="checkbox" id="autoSize" '+(h.autoSize?'checked':'')+'> 창 크기에 원격 해상도 자동 맞춤</label><output id="settingsResolution">'+esc($('resolution').textContent)+'</output><label>화면 배치 <select id="preset">'+options+'</select></label><label><input id="fast" type="checkbox" '+(h.fast?'checked':'')+'> 이 PC에서 빠른 복귀 사용</label>'+(h.locked?'':btn('lock','원격 PC 잠금','lock'))+'<p class="hint">Windows 앱에서는 연결된 탭의 화면을 AI에 공유할 수 있다. <a href="../build-run.md#rdp-에이전트-사용">AI 화면 공유와 전용 연결 사용법</a></p></div>');
 }
 function rdpView(h) {
   const shortcut=(act,ic,label)=>'<button class="shortcut" data-act="'+act+'">'+icon(ic)+label+'</button>';
