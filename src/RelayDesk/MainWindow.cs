@@ -79,6 +79,7 @@ internal sealed class MainWindow : Form, IMessageFilter
         access = new(this);
         transfers = new(this, access);
         Text = "RelayDesk";
+        Icon = new Icon(typeof(MainWindow), "Assets.RelayDesk.ico");
         AutoScaleMode = AutoScaleMode.Dpi;
         StartPosition = FormStartPosition.CenterScreen;
         ClientSize = new Size(1200, 740);

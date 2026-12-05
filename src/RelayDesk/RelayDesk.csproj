@@ -4,12 +4,14 @@
     <TargetFramework>net11.0-windows</TargetFramework>
     <UseWindowsForms>true</UseWindowsForms>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <ApplicationIcon>Assets\RelayDesk.ico</ApplicationIcon>
     <PlatformTarget>x64</PlatformTarget>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <TlbImpPath Condition="'$(TlbImpPath)' == ''">$(MSBuildProgramFiles32)\Microsoft SDKs\Windows\v10.0A\bin\NETFX 4.8 Tools\x64\TlbImp.exe</TlbImpPath>
   </PropertyGroup>
   <ItemGroup>
+    <EmbeddedResource Include="Assets\RelayDesk.ico" />
     <InternalsVisibleTo Include="RelayDesk.Checks" />
     <PackageReference Include="SSH.NET" Version="2026.0.1" />
     <Reference Include="Interop.MSTSCLib">
