@@ -1,0 +1,13 @@
+Test,Iteration,ElapsedSeconds,PrivateBytes,Handles,Result
+relay-upload-MiBps,0,6.096,114749440,1097,231.005
+openssh-upload-MiBps,0,12.590,109776896,1101,268.503
+relay-download-MiBps,0,23.841,112386048,1158,172.350
+openssh-download-MiBps,0,30.001,111112192,1156,249.547
+relay-upload-MiBps,1,36.665,109326336,1163,226.867
+openssh-upload-MiBps,1,43.294,109273088,1165,257.484
+relay-download-MiBps,1,51.666,102150144,1184,173.533
+openssh-download-MiBps,1,58.304,101888000,1175,226.864
+relay-upload-MiBps,2,65.165,101707776,1182,216.880
+openssh-upload-MiBps,2,71.998,100503552,1184,238.286
+relay-download-MiBps,2,80.375,102043648,1189,173.107
+openssh-download-MiBps,2,86.502,102379520,1191,252.836

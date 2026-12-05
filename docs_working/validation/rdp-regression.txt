@@ -1,0 +1,83 @@
+PASS startup has no native RDP host
+PASS device navigation is available
+PASS system RDP COM instance is hosted on STA
+PASS focus view hides toolbar
+PASS focus exit restores normal frame
+PASS transfer sidebar preserves RDP height
+PASS wide glyph occupies two cells
+PASS alternate screen and SGR
+PASS primary screen restored
+PASS raw terminal input excluded from history
+PASS unfinished commands excluded
+PASS confirmed shell command decoded
+PASS bounded scrollback
+PASS same pixel dimensions on a different monitor invalidate the RDP request
+PASS DPI change alone invalidates the request
+PASS portrait monitor preserves physical axes and reports 90 degrees
+PASS missing physical dimensions use destination monitor DPI
+PASS invalid orientation and extreme millimeters remain within protocol limits
+PASS return to original monitor and DPI restores the same parameters
+PASS display request 72 DPI sends 100/100 percent
+PASS display request 96 DPI sends 100/100 percent
+PASS display request 120 DPI sends 125/100 percent
+PASS display request 144 DPI sends 150/140 percent
+PASS display request 192 DPI sends 200/180 percent
+PASS display request 480 DPI sends 500/180 percent
+PASS display request 576 DPI sends 500/180 percent
+PASS profiles, paths and bounded history survive restart
+PASS device removal repairs references
+PASS native RDP connection attempt started: 연결 중
+PASS RDP disconnect event returns to retry screen
+PASS SSH profile disables RDP
+PASS new SSH profile starts disconnected
+PASS explicit command history
+PASS work set captures device IDs
+PASS profile edit retains ID and set reference
+PASS quick search filters SSH actions
+PASS searchable history contains saved item
+PASS history selection opens editable command
+PASS error message box and redacted diagnostic stack
+PASS published executable opens and closes isolated workspace
+PASS three pending native RDP transports retained while authenticated SSH is visible
+PASS pending SFTP permits RDP device selection 1
+PASS pending SFTP permits RDP device selection 2
+PASS pending SFTP permits RDP device selection 3
+PASS pending SFTP permits RDP device selection 4
+PASS pending SFTP permits RDP device selection 5
+PASS pending SFTP permits RDP device selection 6
+PASS pending SFTP permits RDP device selection 7
+PASS pending SFTP permits RDP device selection 8
+PASS pending SFTP permits RDP device selection 9
+PASS pending SFTP permits RDP device selection 10
+PASS pending SFTP permits RDP device selection 11
+PASS pending SFTP permits RDP device selection 12
+PASS UI and remote SSH command complete before held SFTP can finish
+PASS released SFTP transfer delivers exact bytes
+PASS release-hidden disconnects only the device being left
+PASS late background disconnect preserves foreground transport
+PASS cancelling a queued reconnect prevents another connection
+RDP local baseline (2258, 321, 144, 57491456)
+RDP local lifecycle 10 handles=2270 USER=320 GDI=136 private=61997056
+PASS cycle 10 disconnects and detaches native control
+RDP local lifecycle 20 handles=2276 USER=320 GDI=136 private=62746624
+PASS cycle 20 disconnects and detaches native control
+RDP local lifecycle 30 handles=2285 USER=320 GDI=136 private=64315392
+PASS cycle 30 disconnects and detaches native control
+RDP local lifecycle 40 handles=2293 USER=320 GDI=136 private=66146304
+PASS cycle 40 disconnects and detaches native control
+RDP local lifecycle 50 handles=2301 USER=320 GDI=136 private=66904064
+PASS cycle 50 disconnects and detaches native control
+RDP local settled (2300, 320, 136, 64339968)
+PASS RDP GUI resources settle after asynchronous teardown
+PASS 50 cancellations stay inside process handle and private memory regression bounds
+PASS real SFTP navigation: 파일 탐색기 SFTP 0개 항목
+PASS missing workspace path falls back to home
+PASS temporary upload committed: 
+PASS Unicode SFTP round trip SHA-256
+PASS failed transfer preserves destination
+PASS failed transfer retries
+PASS active transfer cancellation cleans staging
+PASS native IME character messages and UTF-8 PTY round trip
+PASS remote PTY resize matches cell grid
+PASS live scrollback stays bounded
+PASS all selected checks

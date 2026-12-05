@@ -1,0 +1,109 @@
+[LAN SSH terminal and real host-key dialogs]
+1.21 PASS ANSI alternate screen, color and wide cells
+4.26 PASS arrow key and interactive command editing
+4.36 PASS Ctrl+C interrupts remote foreground command
+4.60 PASS remote shell history via Up/Enter
+4.97 PASS PTY dimensions match current grid
+5.17 PASS changed host key rejected and stored pin preserved
+5.66 PASS first-use dialog approves exact independently pinned host key
+5.67 PASS cancelled password prompt leaves existing PTY connected
+5.67 PASS complete
+
+[LAN SSH with memory clipboard adapter]
+1.11 PASS ANSI alternate screen, color and wide cells
+1.11 PASS native drag selection -> Ctrl+Shift+C includes whole Korean glyphs
+4.23 PASS bracketed paste, byte-for-byte remote verification
+4.26 PASS arrow key and interactive command editing
+4.37 PASS Ctrl+C interrupts remote foreground command
+4.64 PASS remote shell history via Up/Enter
+5.04 PASS PTY dimensions match current grid
+5.22 PASS changed host key rejected and stored pin preserved
+5.74 PASS first-use dialog approves exact independently pinned host key
+5.76 PASS cancelled password prompt leaves existing PTY connected
+5.77 PASS complete
+
+[LAN SFTP and transfer-time PTY responses]
+2.41 PASS SFTP Korean/quoted directory
+2.47 PASS SFTP folder -> terminal cwd
+3.31 PASS shell OSC7 -> file pane
+3.32 PASS explicit device history
+3.35 PASS remote OSC633 command completion
+3.38 PASS native committed Korean characters -> live PTY
+3.86 PASS missing saved folder restores home
+5.78 PASS 2 MiB + 17 byte Korean file SHA-256 at all three points
+6.26 PASS declined remote overwrite preserves original
+6.80 PASS accepted remote overwrite commits replacement
+7.20 PASS declined local overwrite preserves original
+7.68 PASS accepted local overwrite commits replacement
+9.05 PASS missing file failure and retry
+9.86 PASS zero-byte SFTP round trip
+10.72 PASS permission denied, destination preserved
+13.72 PASS in-flight upload cancellation cleans remote staging
+13.72 PASS duplicate destination rejected
+235.28 UPLOAD MiBps=4.62
+241.96 PASS 1 GiB upload confirmed by remote sha256sum
+241.96 UPLOAD-PTY samples=497 p95ms=394.03
+242.74 PASS active download cancellation cleans local staging
+242.74 CIPHER aes128-ctr compression=none
+425.42 DOWNLOAD RelayDesk round=1 MiBps=5.61
+426.87 PASS 1 GiB RelayDesk download hash round 1
+636.10 INTERRUPTED network connection timed out during the first Windows OpenSSH baseline. The earlier successful downloads and remote checksum cover the original RelayDesk build. Cleanup of the bulk-test directory could not be confirmed on the discontinued connection.
+
+[LAN disconnect and queue recovery]
+13.71 PASS forced transport break reports failure and protects final destination
+25.57 PASS retry reconnects after broken transport
+26.79 PASS retry cleans interrupted upload staging
+48.05 PASS retried upload and download preserve SHA-256
+48.05 PASS two active items and one waiting
+61.77 PASS waiting cancellation preserves two active transfers
+65.89 PASS remote shell exit followed by successful reconnect
+65.94 PASS link-test remote scratch removed
+65.94 PASS complete
+
+[LAN ten-minute PTY and fifty reconnects]
+1.00 REPLAY minute=0 scrollback=28 privateMiB=24.5 handles=663
+65.13 REPLAY minute=1 scrollback=5000 privateMiB=87.5 handles=663
+121.42 REPLAY minute=2 scrollback=5000 privateMiB=91.1 handles=661
+182.99 REPLAY minute=3 scrollback=5000 privateMiB=94.0 handles=646
+245.02 REPLAY minute=4 scrollback=5000 privateMiB=101.5 handles=647
+302.68 REPLAY minute=5 scrollback=5000 privateMiB=119.6 handles=649
+361.99 REPLAY minute=6 scrollback=5000 privateMiB=94.4 handles=649
+421.31 REPLAY minute=7 scrollback=5000 privateMiB=97.2 handles=649
+485.65 REPLAY minute=8 scrollback=5000 privateMiB=97.2 handles=647
+545.00 REPLAY minute=9 scrollback=5000 privateMiB=97.1 handles=649
+604.20 PASS 600-second live output, bounded 5000 lines
+604.21 REPLAY samples=120 p95ms=344.0
+611.86 CYCLE completed=10 handles=721 privateMiB=108.0
+619.59 CYCLE completed=20 handles=696 privateMiB=104.2
+627.44 CYCLE completed=30 handles=692 privateMiB=102.5
+635.11 CYCLE completed=40 handles=746 privateMiB=108.6
+642.84 CYCLE completed=50 handles=739 privateMiB=101.1
+642.90 PASS 50 reconnects with fresh remote echo and normal exit
+642.90 PASS complete
+
+[Loopback SSH fixture and real Windows Korean IME]
+0.99 PASS workset stores terminal tab and both remote locations
+1.10 PASS background terminal remains connected across tab switch
+1.24 PASS restoring saved workset returns active session to original remote cwd and file location
+1.25 PASS favorite persists with originating device
+1.28 PASS history search limits results to active device
+1.29 PASS all-device search finds offline profile history
+1.29 PASS search filters by command
+1.35 PASS selected favorite opens for editing
+1.37 PASS edited command from history runs on live shell
+1.83 PASS Windows Korean IME composition and commit via IMM reaches remote shell
+1.83 PASS complete
+
+
+[Restored LAN SSH worksets and Windows Korean IME]
+2.22 PASS workset stores terminal tab and both remote locations
+2.71 PASS background terminal remains connected across tab switch
+3.29 PASS restoring saved workset returns active session to original remote cwd and file location
+3.30 PASS favorite persists with originating device
+3.32 PASS history search limits results to active device
+3.33 PASS all-device search finds offline profile history
+3.33 PASS search filters by command
+3.37 PASS selected favorite opens for editing
+3.39 PASS edited command from history runs on live shell
+3.84 PASS Windows Korean IME composition and commit via IMM reaches remote shell
+3.84 PASS complete

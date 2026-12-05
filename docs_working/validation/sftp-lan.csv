@@ -1,0 +1,7 @@
+﻿"Client","Direction","Round","Bytes","Seconds","MiBps","SHA256"
+"RelayDesk","upload","1","1073741824","192.923","5.308","match"
+"RelayDesk","download","1","1073741824","182.273","5.618","match"
+"OpenSSH","upload","1","1073741824","193.681","5.287","match"
+"OpenSSH","download","1","1073741824","188.291","5.438","match"
+"OpenSSH","upload","2","1073741824","207.431","4.937","match"
+"OpenSSH","download","2","1073741824","189.615","5.400","match"
