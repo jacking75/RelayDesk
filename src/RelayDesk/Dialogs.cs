@@ -74,7 +74,6 @@ internal sealed class EntryDialog : Form
 {
     private readonly TableLayoutPanel grid = new()
     {
-        Dock = DockStyle.Top,
         AutoSize = true,
         ColumnCount = 2,
         Padding = new Padding(14),
@@ -96,7 +95,8 @@ internal sealed class EntryDialog : Form
         BackColor = Ui.Paper;
         grid.ColumnStyles.Add(new(SizeType.AutoSize));
         grid.ColumnStyles.Add(new(SizeType.Absolute, 270));
-        var bar = Ui.Bar(DockStyle.Bottom);
+        var bar = Ui.Bar(DockStyle.None);
+        bar.Anchor = AnchorStyles.Right;
         bar.FlowDirection = FlowDirection.RightToLeft;
         var cancel = new Button
         {
@@ -105,8 +105,16 @@ internal sealed class EntryDialog : Form
             AutoSize = true,
         };
         bar.Controls.AddRange([cancel, Ok]);
-        Controls.Add(grid);
-        Controls.Add(bar);
+        // An auto-sized form ignores the width of docked children, which cut off the fields.
+        var stack = new FlowLayoutPanel
+        {
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            FlowDirection = FlowDirection.TopDown,
+            WrapContents = false,
+        };
+        stack.Controls.AddRange([grid, bar]);
+        Controls.Add(stack);
         AcceptButton = Ok;
         CancelButton = cancel;
         Ok.Click += (_, _) =>
@@ -175,7 +183,13 @@ internal static class Dialogs
         );
         os.Items.AddRange(["Windows", "SSH"]);
         os.SelectedIndex = d.SshOnly ? 1 : 0;
-        var rdp = dlg.Check("원격 화면 사용", d.RdpPort.HasValue);
+        // A device uses one service. A device saved earlier with both starts with neither selected,
+        // so that saving cannot drop one of them without an explicit choice.
+        bool hasRdp = original == null || d.Supports(ViewKind.Desktop),
+            hasSsh = original != null && d.SshPort.HasValue;
+        RadioButton Service(string text, bool value) =>
+            dlg.Row(text, new RadioButton { Checked = value, AutoSize = true });
+        var rdp = Service("원격 화면 사용", hasRdp && !hasSsh);
         NumericUpDown Port(string text, int value) =>
             dlg.Row(
                 text,
@@ -189,7 +203,7 @@ internal static class Dialogs
         var rp = Port("RDP 포트", d.RdpPort ?? 3389);
         var ru = dlg.Field("Windows 계정", d.RdpUser);
         var rs = dlg.Field("새 RDP 비밀번호", secret: true);
-        var ssh = dlg.Check("SSH / SFTP 사용", d.SshPort.HasValue);
+        var ssh = Service("SSH / SFTP 사용", hasSsh && !hasRdp);
         var services = dlg.Row(
             "SSH 서비스",
             new FlowLayoutPanel { AutoSize = true, WrapContents = false }
@@ -258,7 +272,7 @@ internal static class Dialogs
             )
                 return "이미 등록한 장치 이름이다.";
             if (!rp.Enabled && !sp.Enabled)
-                return "사용할 서비스를 선택해야 한다.";
+                return "원격 화면과 SSH / SFTP 중 하나를 선택해야 한다.";
             if (sp.Enabled && !enableTerminal.Checked && !enableFiles.Checked)
                 return "사용할 SSH 서비스를 선택해야 한다.";
             if (sp.Enabled && string.IsNullOrWhiteSpace(su.Text))

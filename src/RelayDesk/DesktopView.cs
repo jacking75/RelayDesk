@@ -14,7 +14,8 @@ internal sealed class DesktopView : Panel
     readonly Device device;
     readonly Action notify;
     readonly System.Windows.Forms.Timer debounce = new() { Interval = 150 },
-        acknowledgement = new() { Interval = 1500 };
+        acknowledgement = new() { Interval = 1500 },
+        keepAwake = new();
     readonly List<(int Id, Delegate Handler)> events = [];
     RdpHost? host,
         retained;
@@ -47,6 +48,7 @@ internal sealed class DesktopView : Panel
         BackColor = Ui.Dark;
         closingTimer.Tick += (_, _) => FinishClose();
         debounce.Tick += (_, _) => FlushSize();
+        keepAwake.Tick += (_, _) => KeepAwake();
         acknowledgement.Tick += (_, _) =>
         {
             acknowledgement.Stop();
@@ -179,6 +181,7 @@ internal sealed class DesktopView : Panel
                 online = true;
                 status = "연결됨";
                 ReadReportedSize();
+                ScheduleKeepAwake();
                 notify();
                 QueueSize();
             }
@@ -323,7 +326,8 @@ internal sealed class DesktopView : Panel
 
     void ArrangeHost()
     {
-        if (host == null)
+        // Minimizing reports an empty area. A zero-sized control maps every mouse position to (0, 0).
+        if (host == null || ClientSize.Width == 0 || ClientSize.Height == 0)
             return;
         var bounds = ClientRectangle;
         if (
@@ -353,6 +357,7 @@ internal sealed class DesktopView : Panel
         requested = null;
         fallback = false;
         ArrangeHost();
+        ScheduleKeepAwake();
         QueueSize();
         notify();
     }
@@ -435,9 +440,52 @@ internal sealed class DesktopView : Panel
         }
     }
 
+    void ScheduleKeepAwake()
+    {
+        keepAwake.Stop();
+        if (online && device.KeepAwakeMinutes > 0)
+            RunKeepAwakeIn(device.KeepAwakeMinutes * 60000);
+    }
+
+    void RunKeepAwakeIn(int milliseconds)
+    {
+        keepAwake.Interval = milliseconds;
+        keepAwake.Start();
+    }
+
+    // Moves the remote pointer by one pixel and back once the remote PC has had no input for the
+    // configured time. The local focus, cursor and foreground window stay as they are.
+    void KeepAwake()
+    {
+        keepAwake.Stop();
+        if (!online || host == null)
+            return;
+        int period = device.KeepAwakeMinutes * 60000;
+        var input = RdpInputWindow.Find(host.Handle);
+        bool focused = RdpInputWindow.HasFocus(input);
+        int idle = RdpInputWindow.LocalIdle();
+        if (focused && Form.ActiveForm == FindForm() && idle < period)
+        {
+            RunKeepAwakeIn(period - idle);
+            return;
+        }
+        // Gaining focus copies held modifier keys to the remote PC, where they would stay pressed.
+        if (!focused && RdpInputWindow.ModifierHeld())
+        {
+            RunKeepAwakeIn(1000);
+            return;
+        }
+        var at = host.PointToClient(Cursor.Position);
+        if (!host.ClientRectangle.Contains(at))
+            at = new(host.Width / 2, host.Height / 2);
+        RdpInputWindow.Nudge(input, at, focused);
+        RunKeepAwakeIn(period);
+    }
+
     private void CloseClient()
     {
         StopAgent();
+        keepAwake.Stop();
         generation++;
         debounce.Stop();
         acknowledgement.Stop();
@@ -541,6 +589,7 @@ internal sealed class DesktopView : Panel
             DiscardRetained();
             debounce.Dispose();
             acknowledgement.Dispose();
+            keepAwake.Dispose();
         }
         base.Dispose(disposing);
     }

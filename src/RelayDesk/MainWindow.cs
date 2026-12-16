@@ -635,10 +635,9 @@ internal sealed class MainWindow : Form, IMessageFilter
         if (selected is not { } d)
             return;
         strip.Controls.Add(Ui.Label(d.Name, true));
-        foreach (var v in Enum.GetValues<ViewKind>())
+        foreach (var v in Enum.GetValues<ViewKind>().Where(d.Supports))
         {
             var b = Ui.Button(TabName(v), () => SelectDevice(d, v, true));
-            b.Enabled = d.Supports(v);
             if (v == tab)
                 b.BackColor = Ui.Mint;
             strip.Controls.Add(b);
@@ -684,6 +683,18 @@ internal sealed class MainWindow : Form, IMessageFilter
         var auto = dlg.Check("원격 해상도 자동 맞춤", d.AutoSize);
         var quick = dlg.Check("이 PC에서 빠른 복귀", d.QuickReturn);
         var idle = dlg.Check("다른 탭을 열면 연결 해제", d.ReleaseHidden);
+        var awake = dlg.Check("원격 자동 잠금 방지", d.KeepAwakeMinutes > 0);
+        var minutes = dlg.Row(
+            "마우스 이동 간격 (분)",
+            new NumericUpDown
+            {
+                Minimum = 1,
+                Maximum = 60,
+                Value = d.KeepAwakeMinutes > 0 ? d.KeepAwakeMinutes : 5,
+                Enabled = awake.Checked,
+            }
+        );
+        awake.CheckedChanged += (_, _) => minutes.Enabled = awake.Checked;
         dlg.Row("세션", Ui.Label(r.Status));
         dlg.Row("화면 배치", Ui.Label("단일 모니터"));
         Action? after = null;
@@ -711,6 +722,7 @@ internal sealed class MainWindow : Form, IMessageFilter
             d.AutoSize = auto.Checked;
             d.QuickReturn = quick.Checked;
             d.ReleaseHidden = idle.Checked;
+            d.KeepAwakeMinutes = awake.Checked ? (int)minutes.Value : 0;
             r.OptionsChanged();
             Save();
             try

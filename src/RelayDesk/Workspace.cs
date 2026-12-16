@@ -45,6 +45,7 @@ internal sealed record Device
     public bool AutoSize { get; set; } = true;
     public bool QuickReturn { get; set; }
     public bool ReleaseHidden { get; set; }
+    public int KeepAwakeMinutes { get; set; } // 0 = off
     public string? HostKey { get; set; }
 
     [JsonIgnore]
