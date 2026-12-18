@@ -75,7 +75,7 @@ if ($Register) {
     Write-Host "Data folder: $env:LOCALAPPDATA\Packages\$($installed.PackageFamilyName)\LocalState"
 }
 if ($identity.Publisher -notmatch '^CN=[0-9A-Fa-f]{8}(-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}$') {
-    Write-Warning 'The package identity is the local test value. Copy Name, Publisher and PublisherDisplayName from Partner Center into packaging\msix\AppxManifest.xml before uploading.'
+    Write-Warning 'The publisher is not a Partner Center value. Copy Name, Publisher and PublisherDisplayName from Partner Center > Product identity into packaging\msix\AppxManifest.xml before uploading.'
 }
 $size = [Math]::Round((Get-Item $package).Length / 1MB, 1)
 Write-Host "Package: $package ($size MB)"

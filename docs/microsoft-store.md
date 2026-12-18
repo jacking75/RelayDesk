@@ -13,15 +13,17 @@ Partner Center 개발자 계정이 있어야 한다. 계정이 없으면 [개발
 
 ## 1. 앱 이름 예약과 패키지 ID
 
-[Partner Center](https://partner.microsoft.com/dashboard/apps-and-games/overview)에서 **새 제품 → MSIX 또는 PWA 앱**을 고르고 `RelayDesk` 이름을 예약한다. 이미 쓰는 이름이면 다른 이름을 예약하고, [AppxManifest.xml](../packaging/msix/AppxManifest.xml)의 `DisplayName` 두 곳을 예약한 이름으로 바꾼다.
+`RelayDesk`는 다른 곳에서 이미 예약해 쓸 수 없어서 **RelayDesk Remote**로 예약했다(Store ID `9NF2B6ZZTZRS`). Store와 시작 메뉴에는 이 이름이 나오고, 앱 창 제목은 그대로 RelayDesk다.
 
-예약한 앱의 **제품 관리 → 제품 ID** 페이지에서 아래 값을 복사해 `packaging\msix\AppxManifest.xml`에 넣는다. `Publisher`와 `PublisherDisplayName`은 계정마다 하나라서 같은 계정으로 올린 다른 앱과 값이 같다. 지금 들어 있는 `RelayDesk.LocalTest` 값은 로컬 시험용이라 업로드하면 거부된다.
+예약한 앱의 **제품 관리 → 제품 ID** 페이지 값이 [AppxManifest.xml](../packaging/msix/AppxManifest.xml)에 들어 있다. 앱 이름을 바꾸면 Partner Center에서 새 이름을 예약하고 `DisplayName` 두 곳도 같이 바꾼다.
 
-| 제품 ID 페이지 | AppxManifest.xml |
-| --- | --- |
-| Package/Identity/Name | `<Identity Name="…"` |
-| Package/Identity/Publisher (`CN=` 뒤에 GUID) | `<Identity Publisher="…"` |
-| Package/Properties/PublisherDisplayName | `<PublisherDisplayName>` |
+| 제품 ID 페이지 | AppxManifest.xml | 값 |
+| --- | --- | --- |
+| Package/Identity/Name | `<Identity Name="…"` | `jacking75.RelayDeskRemote` |
+| Package/Identity/Publisher | `<Identity Publisher="…"` | `CN=E66A7C98-9426-41DB-9B55-AC993F05E1A3` |
+| Package/Properties/PublisherDisplayName | `<PublisherDisplayName>` | `jacking75` |
+
+Store 주소는 https://apps.microsoft.com/detail/9NF2B6ZZTZRS 이다. 인증을 통과해 공개되기 전에는 열리지 않는다.
 
 ## 2. 패키지 빌드
 
@@ -31,7 +33,7 @@ Partner Center 개발자 계정이 있어야 한다. 계정이 없으면 [개발
 powershell -ExecutionPolicy Bypass -File tools\Build-StorePackage.ps1
 ```
 
-`artifacts\msix\RelayDesk_1.0.0.0_x64.msix`가 만들어진다. 이 파일을 Partner Center에 올린다. 마지막에 `package identity is the local test value` 경고가 나오면 1단계 값을 넣지 않은 것이다.
+`artifacts\msix\RelayDesk_1.0.0.0_x64.msix`가 만들어진다. 이 파일을 Partner Center에 올린다.
 
 패키지 버전은 [RelayDesk.csproj](../src/RelayDesk/RelayDesk.csproj)의 `<Version>`에 `.0`을 붙인 값이다. Store는 버전의 네 번째 자리를 쓰지 못하게 하고, 업데이트를 올릴 때마다 이전보다 높은 버전을 요구한다. 로고 이미지는 `packaging\msix\Assets`에 있다. 앱 아이콘을 바꿨다면 `tools\New-StoreAssets.ps1`로 다시 만든다.
 
@@ -43,7 +45,7 @@ Windows **설정 → 시스템 → 고급**(이전 버전은 **개발자용**)�
 powershell -ExecutionPolicy Bypass -File tools\Build-StorePackage.ps1 -Register
 ```
 
-다 봤으면 `Get-AppxPackage RelayDesk.LocalTest | Remove-AppxPackage`로 제거한다. 제거하면 시험 설치본의 장치 목록과 로그도 함께 지워진다.
+다 봤으면 `Get-AppxPackage jacking75.RelayDeskRemote | Remove-AppxPackage`로 제거한다. 제거하면 시험 설치본의 장치 목록과 로그도 함께 지워진다. Store에서 설치한 것과 패키지 ID가 같으므로, Store 버전을 설치하기 전에 시험 설치본을 먼저 제거한다.
 
 ## 3. 스크린샷
 
