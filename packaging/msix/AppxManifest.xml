@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:uap3="http://schemas.microsoft.com/appx/manifest/uap/windows10/3"
+  xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  IgnorableNamespaces="uap uap3 desktop rescap">
+
+  <!-- Before a Store upload, copy Name and Publisher from Partner Center > Product identity, and
+       PublisherDisplayName from the same page. The values below only serve local test installs.
+       tools/Build-StorePackage.ps1 fills Version from RelayDesk.csproj. -->
+  <Identity
+    Name="RelayDesk.LocalTest"
+    Publisher="CN=RelayDesk Local Test"
+    Version="0.0.0.0"
+    ProcessorArchitecture="x64" />
+
+  <Properties>
+    <!-- Must match the app name reserved in Partner Center. -->
+    <DisplayName>RelayDesk</DisplayName>
+    <PublisherDisplayName>RelayDesk Local Test</PublisherDisplayName>
+    <Logo>Assets\StoreLogo.png</Logo>
+  </Properties>
+
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.19041.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+
+  <Resources>
+    <Resource Language="ko-KR" />
+  </Resources>
+
+  <Applications>
+    <Application Id="RelayDesk" Executable="RelayDesk.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements
+        DisplayName="RelayDesk"
+        Description="원격 화면(RDP), SSH 터미널, SFTP 파일 탐색기를 한 창에서 쓰는 원격 작업 공간"
+        BackgroundColor="transparent"
+        Square150x150Logo="Assets\Square150x150Logo.png"
+        Square44x44Logo="Assets\Square44x44Logo.png" />
+      <Extensions>
+        <!-- Keeps RelayDesk.exe on PATH so the RDP agent skill (rdp.ps1 Open) can start it. -->
+        <uap3:Extension
+          Category="windows.appExecutionAlias"
+          Executable="RelayDesk.exe"
+          EntryPoint="Windows.FullTrustApplication">
+          <uap3:AppExecutionAlias>
+            <desktop:ExecutionAlias Alias="RelayDesk.exe" />
+          </uap3:AppExecutionAlias>
+        </uap3:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+
+  <Capabilities>
+    <rescap:Capability Name="runFullTrust" />
+  </Capabilities>
+</Package>

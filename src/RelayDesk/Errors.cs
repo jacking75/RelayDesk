@@ -11,11 +11,7 @@ internal static class Errors
     static bool showing;
     const long MaxBytes = 512 * 1024;
     public static string LogDirectory { get; set; } =
-        Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "RelayDesk",
-            "logs"
-        );
+        Path.Combine(AppPaths.DefaultWorkspace, "logs");
 
     public static string Describe(Exception error) =>
         error switch

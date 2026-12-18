@@ -1,7 +1,0 @@
-Test,Iteration,ElapsedSeconds,PrivateBytes,Handles,Result
-relay-upload-MiBps,0,6.143,94474240,1093,229.307
-openssh-upload-MiBps,0,13.289,94404608,1096,235.893
-relay-upload-MiBps,1,20.651,96727040,1098,225.053
-openssh-upload-MiBps,1,27.860,94838784,1098,226.475
-relay-upload-MiBps,2,34.650,94953472,1101,237.251
-openssh-upload-MiBps,2,40.611,93552640,1104,300.853

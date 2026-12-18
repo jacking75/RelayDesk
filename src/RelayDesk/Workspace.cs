@@ -247,12 +247,8 @@ internal static class Program
         }
         try
         {
-            string directory = args is ["--workspace", var path]
-                ? Path.GetFullPath(path)
-                : Path.Combine(
-                    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                    "RelayDesk"
-                );
+            string? custom = args is ["--workspace", var path] ? Path.GetFullPath(path) : null;
+            string directory = custom ?? AppPaths.DefaultWorkspace;
             string canonical = Path.TrimEndingDirectorySeparator(Path.GetFullPath(directory))
                 .ToUpperInvariant();
             string key = Convert.ToHexString(
@@ -273,6 +269,8 @@ internal static class Program
                 MessageBox.Show("이 작업 공간이 이미 열려 있다.", "RelayDesk");
                 return;
             }
+            if (custom == null)
+                AppPaths.ImportStandaloneWorkspace();
             var store = new WorkspaceStore(directory);
             Errors.LogDirectory = Path.Combine(directory, "logs");
             Application.Run(new MainWindow(store, store.Load()));

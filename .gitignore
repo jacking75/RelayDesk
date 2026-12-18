@@ -425,3 +425,6 @@ FodyWeavers.xsd
 
 # Official VS Code C# Dev Kit Extension exclusion
 #*.lscache
+
+# Local working documents (kept on disk, not tracked)
+docs_working/

@@ -32,6 +32,8 @@ internal static partial class Checks
         };
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
+        if (args is ["--store-screenshots", var python, var fixture, var output])
+            return StoreScreenshots(python, fixture, output);
         string directory = Path.Combine(
             Path.GetTempPath(),
             "RelayDesk-checks-" + Guid.NewGuid().ToString("N")

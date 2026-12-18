@@ -31,13 +31,7 @@ internal sealed class RdpAgentWindow : ApplicationContext
         Device d;
         if (o.Device is Guid id)
         {
-            var store = new WorkspaceStore(
-                o.Workspace
-                    ?? Path.Combine(
-                        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                        "RelayDesk"
-                    )
-            );
+            var store = new WorkspaceStore(o.Workspace ?? AppPaths.DefaultWorkspace);
             d = store.Load().Devices.Single(x => x.Id == id && x.Supports(ViewKind.Desktop));
         }
         else

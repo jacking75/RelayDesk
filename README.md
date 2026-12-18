@@ -33,4 +33,4 @@ RelayDesk는 **원격 화면(RDP), 터미널(SSH), 파일 탐색기(SFTP)를 한
 
 이미 열린 RDP 탭은 **세션 설정 → AI 화면 확인 허용**으로 공유한다. 클릭이나 한글 입력을 맡기면 에이전트가 로컬 RelayDesk에서 전용 RDP 연결을 열어 처리한다. 원격 PC는 일반 RDP로 접속할 수 있으면 되고, 내 PC의 키보드와 마우스로 다른 앱을 계속 쓸 수 있다. [에이전트 실행 가이드](build-run.md#rdp-에이전트-사용) · [에이전트 스킬](skill/relaydesk-rdp/SKILL.md)
 
-[설계 명세](docs_working/RelayDesk-Design.md) · [검증 결과](docs_working/RelayDesk-Validation.md) · [대화형 목업](docs_working/RelayDesk-Windows.html) · [MIT 라이선스](LICENSE)
+[개인정보처리방침](PRIVACY.md) · [MIT 라이선스](LICENSE)
