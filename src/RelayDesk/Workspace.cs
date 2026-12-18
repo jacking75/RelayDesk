@@ -97,9 +97,12 @@ internal sealed record WorkSet(string Name, Guid? Selected, List<Location> Views
 
 internal sealed record CommandEntry(Guid DeviceId, string Command, bool Favorite = false);
 
+internal sealed record WindowPlacement(int X, int Y, int Width, int Height, bool Maximized);
+
 internal sealed class Workspace
 {
     public int Version { get; set; } = 1;
+    public WindowPlacement? Window { get; set; }
     public List<Device> Devices { get; set; } = [];
     public List<WorkSet> Sets { get; set; } = [];
     public List<CommandEntry> History { get; set; } = [];

@@ -84,6 +84,18 @@ internal sealed class MainWindow : Form, IMessageFilter
         StartPosition = FormStartPosition.CenterScreen;
         ClientSize = new Size(1200, 740);
         MinimumSize = new Size(780, 480);
+        if (state.Window is { } w)
+        {
+            var saved = new Rectangle(w.X, w.Y, w.Width, w.Height);
+            // 저장 당시 모니터가 빠져 창이 화면 밖에 놓이면 기본 위치를 쓴다.
+            if (Screen.AllScreens.Any(s => s.WorkingArea.IntersectsWith(saved)))
+            {
+                StartPosition = FormStartPosition.Manual;
+                Bounds = saved;
+                if (w.Maximized)
+                    WindowState = FormWindowState.Maximized;
+            }
+        }
         BackColor = Ui.Paper;
         var brand = Ui.Label("◈  RelayDesk", true);
         brand.ForeColor = Ui.Accent;
@@ -945,6 +957,17 @@ internal sealed class MainWindow : Form, IMessageFilter
             return;
         }
         closing = true;
+        var bounds = focus ? normalBounds
+            : WindowState == FormWindowState.Normal ? Bounds
+            : RestoreBounds;
+        state.Window = new(
+            bounds.X,
+            bounds.Y,
+            bounds.Width,
+            bounds.Height,
+            focus ? beforeFocus == FormWindowState.Maximized
+                : WindowState == FormWindowState.Maximized
+        );
         if (!Save())
         {
             closing = false;
